@@ -64,6 +64,7 @@ def test_checkout_non_empty_cart():
     assert cart.items == []
     assert cart.history() == [["B003"]]
 
+# ---- YOUR REGRESSION TESTS (the bug hunt) ----
 
 # ---- SLOW TESTS ----
 
