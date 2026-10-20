@@ -185,18 +185,42 @@ def test_many_cart_operations():
 @pytest.mark.regression
 @pytest.mark.slow
 def test_large_order_processing():
-    """Author: <name>. Regression + slow. Slow: imports 100,000 products, adds
-    every one to the cart and checks out, so it does a lot of work in loops.
-    Regression: it re-checks bugs that were fixed. Cart.total() used to skip the
-    last item, import_products() used to return count + 1, and checkout used to
-    mishandle the order. Correct: import returns 100000, total is the sum of all
-    prices, and the order holds all 100000 items."""
-    n = 100_000
-    cart = Cart(Catalog())
-    assert cart.import_products([(i, f"Book {i}", 2) for i in range(n)]) == n
-    for i in range(n):
-        cart.add(i)
-    assert cart.total() == 2 * n
+    """Author: Zaw Ye Yint Htoo. Revised by: Hnin Ei Ei Win.
+    Regression: check that import count and cart total are correct.
+    Slow: process 20,000 products and run 1,500 searches.
+    """
+    catalog = Catalog()
+    cart = Cart(catalog)
+    n = 20000
+
+    # Slow because the test imports 20,000 products
+    # and searches through the large catalogue 1,500 times.
+    products = [
+        (f"P{i:05d}", f"Book {i}", 2.00)
+        for i in range(n)
+    ]
+
+    imported_count = cart.import_products(products)
+
+    assert len(catalog.products) == n
+
+    for _ in range(1500):
+        results = catalog.search("Book 19999")
+        assert results == ["P19999"]
+
+    # Add all products to the cart.
+    for product_id, title, price in products:
+        assert cart.add(product_id) is True
+
+    assert len(cart.items) == n
+
+    # Regression: previously identified cart bugs.
+    assert imported_count == n
+    assert cart.total() == n * 2.00
+
+    # Check that checkout completes the large order.
     order = cart.checkout()
-    assert len(order) == n
+
+    assert order == [pid for pid, _, _ in products]
     assert cart.items == []
+    assert cart.history() == [order]
