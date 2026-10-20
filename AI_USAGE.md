@@ -1,6 +1,14 @@
 # AI Usage Declaration and Audit
 
-**Group:** _____________________  **Members:** _____________________________
+## Group: Twizz
+## Members: 
+- **Saw James Htun Hla Baw(6705142031)**
+- **Zaw Ye Yint Htoo(6705142041)**
+- **Khin Sandar Tun(6705142033)**
+- **Hnin Ei Ei Win(6705142036)**
+- **Arnt Htoo Lwin(6705142035)**
+
+---
 
 **Part D3 of the midterm — 20 marks.** Part 1 is required but carries no marks;
 its absence is an academic-honesty matter. Part 2 is worth 16 (2 per test).
