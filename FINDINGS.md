@@ -1,11 +1,12 @@
 # Bug-Hunt Findings Log
 
-Fill in one entry per bug you find, AS YOU FIND IT (before doing the AI
-comparison). Write in your own words, like a detective's notebook. Show the real
-path -- including things you tried that did not work.
-
-Group: Twizz
-Members: Saw James Htun Hla Baw(6705142031),Zaw Ye Yint Htoo(6705142041),Khin Sandar Tun(6705142033),Hnin Ei Ei Win(6705142036),Arnt Htoo Lwin(6705142035)
+## Group: Twizz
+## Members: 
+-Saw James Htun Hla Baw(6705142031)
+-Zaw Ye Yint Htoo(6705142041)
+-Khin Sandar Tun(6705142033)
+-Hnin Ei Ei Win(6705142036)
+-Arnt Htoo Lwin(6705142035)
 
 ---
 
