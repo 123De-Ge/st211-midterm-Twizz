@@ -36,23 +36,6 @@ Group: <name>   Members: <names>
 | 5 | A refund done twice does not pay the customer twice | **Regression** | A real customer found this problem last quarter, so it is a known bug. The test makes sure it stays fixed. |
 | 6 | Recommendation engine still answers with one million books | **Slow** (maybe also regression) | One million books is a huge amount, so it takes a long time. If it had broken before, it would also be a regression test, because one test can be in two groups. |
 
-## Part F -- Team reflection
-
-1. **Why is running only regression tests before every commit inefficient?**
-   Regression tests only look for old bugs we already know about. They do not check if the new stuff we just wrote works, or if the basic features still work. The pile of regression tests also keeps getting bigger, so running all of them every time wastes time. A quick smoke test gives an answer much faster.
-
-2. **Why do smoke tests usually run first in a CI/CD pipeline?**
-   They are really fast and check the most important things. If the basics are broken, there is no point running the long tests, so the pipeline stops right away. This saves time and tells the team about the problem quickly.
-
-3. **What risks arise if slow tests are never run?**
-   Problems with big amounts of data stay hidden. Our app might work fine with 5 books and then crash or get super slow with 100,000 books. We would only find out when real customers have the problem, which is much worse.
-
-4. **Can one test belong to two categories? Give an example.**
-   Yes. Our `test_large_order_processing` is both regression and slow. It guards bugs we fixed (regression) and it takes several seconds because it works with 100,000 books (slow). The markers describe different things about a test, so they are not separate boxes.
-
-5. **Bug-finders and bug-fixers are often different people. What does that change about a bug report?**
-   The fixer was not there when the bug was found, so the report must explain everything by itself. It needs the exact steps, the exact input, what really happened (with the real number) and what should have happened. For example: "total() gave 10 for items costing 10 and 20, it should give 30." Then the fixer does not need to ask any questions.
-
 ## Bonus -- One test with two markers
 
 The test is `test_large_order_processing` in `tests/test_bookstore.py`. It has both `@pytest.mark.regression` and `@pytest.mark.slow`.
