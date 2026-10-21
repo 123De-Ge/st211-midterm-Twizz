@@ -61,8 +61,8 @@ def test_checkout_non_empty_cart():
     assert cart.history() == [["B003"]]
 
 # ---- YOUR REGRESSION TESTS (the bug hunt) ----
-"""Author: Arnt Htoo Lwin, for all regression tests."""
 def make_cart():
+    """Author: Arnt Htoo Lwin, this is a helper function, call make_cart(), it creates a new catalog, adds two books, and returns a cart connected to that catalog. Make less repeated code and easy to maintenance"""
     catalog = Catalog()
     catalog.add_product("B1", "Python Basics", 100)
     catalog.add_product("B2", "Learn Testing", 150)
@@ -75,15 +75,6 @@ def test_cart_total_includes_last_item():
     cart.add("B1")
     cart.add("B2")
     assert cart.total() == 250
-
-@pytest.mark.regression
-def test_catalog_search_empty_keyword_returns_no_results():
-    """Author: Arnt Htoo Lwin, Regression: an empty keyword should return no results."""
-    catalog = Catalog()
-    catalog.add_product("B1", "Python Basics", 100)
-    catalog.add_product("B2", "Clean Code", 150)
-
-    assert catalog.search("") == []
 
 @pytest.mark.regression
 def test_checkout_empty_cart_returns_none():
@@ -114,7 +105,15 @@ def test_import_empty_list_returns_zero():
     cart = make_cart()
     assert cart.import_products([]) == 0
 
+@pytest.mark.regression
+def test_catalog_search_empty_keyword_returns_no_results():
+    """Author: Arnt Htoo Lwin, Regression: an empty keyword should return no results."""
+    catalog = Catalog()
+    catalog.add_product("B1", "Python Basics", 100)
+    catalog.add_product("B2", "Clean Code", 150)
 
+    assert catalog.search("") == []
+    
 @pytest.mark.regression
 def test_catalog_search_case_insensitive():
     """Author: Arnt Htoo Lwin, Regression: search ignores capitalization, if required."""
