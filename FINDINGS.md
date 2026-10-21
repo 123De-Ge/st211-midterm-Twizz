@@ -69,7 +69,7 @@ E        +    where checkout = <bookstore_app.cart.Cart object at 0x766ed71e7d10
 
 - **Module / function:** cart.py / Cart.import_products()
 - **What we suspected and why:** We suspected that the function returned an incorrect import count because its final statement was return count + 1.
-- **What we did:** We imported two products and checked the returned count.
+- **What we did:** We imported two products and checked the returned count. We also put the cart count to return 0, if no product is added.
 ```python
 @pytest.mark.regression
 def test_import_products_returns_correct_count():
