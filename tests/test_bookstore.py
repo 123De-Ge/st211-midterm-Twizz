@@ -15,8 +15,14 @@ def test_register_new_user():
 
 @pytest.mark.smoke
 def test_login_user():
-    """Author: Hnin Ei Ei Win. Smoke test for user login."""
+    """Author: Hnin Ei Ei Win. Smoke test for correct and incorrect passwords."""
+
+
     users = Users()
+    assert users.register("reader", "bookpass123") is True
+    assert users.login("reader", "bookpass123") is True
+    assert users.login("reader", "wrongpass123") is False
+
 
 @pytest.mark.smoke
 def test_add_product():
