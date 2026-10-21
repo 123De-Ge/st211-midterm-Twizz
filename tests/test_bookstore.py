@@ -61,7 +61,7 @@ def test_checkout_non_empty_cart():
     assert cart.history() == [["B003"]]
 
 # ---- YOUR REGRESSION TESTS (the bug hunt) ----
-"""Author: Arnt Htoo Lwin, for all regression tests. These tests re-check bugs that were fixed, to make sure they don't reappear."""
+"""Author: Arnt Htoo Lwin, for all regression tests."""
 def make_cart():
     catalog = Catalog()
     catalog.add_product("B1", "Python Basics", 100)
@@ -70,6 +70,7 @@ def make_cart():
 
 @pytest.mark.regression
 def test_cart_total_includes_last_item():
+    """Author: Arnt Htoo Lwin"""
     cart = make_cart()
     cart.add("B1")
     cart.add("B2")
@@ -77,7 +78,7 @@ def test_cart_total_includes_last_item():
 
 @pytest.mark.regression
 def test_catalog_search_empty_keyword_returns_no_results():
-    """Regression: an empty keyword should return no results."""
+    """Author: Arnt Htoo Lwin, Regression: an empty keyword should return no results."""
     catalog = Catalog()
     catalog.add_product("B1", "Python Basics", 100)
     catalog.add_product("B2", "Clean Code", 150)
@@ -86,6 +87,7 @@ def test_catalog_search_empty_keyword_returns_no_results():
 
 @pytest.mark.regression
 def test_checkout_empty_cart_returns_none():
+    """Author: Arnt Htoo Lwin, Created a cart without adding any products and called checkout()."""
     cart = make_cart()
     assert cart.checkout() is None
     assert cart.history() == []
@@ -93,6 +95,7 @@ def test_checkout_empty_cart_returns_none():
 
 @pytest.mark.regression
 def test_import_products_returns_correct_count():
+    """Author: Arnt Htoo Lwin, imported two products and checked the returned count"""
     cart = make_cart()
     products = [
         ("B3", "Clean Code", 200),
@@ -107,13 +110,14 @@ def test_import_products_returns_correct_count():
 
 @pytest.mark.regression
 def test_import_empty_list_returns_zero():
+    """Author: Arnt Htoo Lwin, put the cart count to return 0, if no product is added."""
     cart = make_cart()
     assert cart.import_products([]) == 0
 
 
 @pytest.mark.regression
 def test_catalog_search_case_insensitive():
-    """Regression: search ignores capitalization, if required."""
+    """Author: Arnt Htoo Lwin, Regression: search ignores capitalization, if required."""
     catalog = Catalog()
     catalog.add_product("B1", "Python Basics", 100)
     assert catalog.search("python") == ["B1"]
@@ -121,6 +125,7 @@ def test_catalog_search_case_insensitive():
 
 @pytest.mark.regression
 def test_login_accepts_password_with_special_characters():
+    """Author: Arnt Htoo Lwin, Registered user "alice" with password "book@123", then attempted to log in using the same password."""
     users = Users()
     users.register("alice", "book@123")
 
