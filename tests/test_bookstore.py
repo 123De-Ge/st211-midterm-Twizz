@@ -70,7 +70,7 @@ def make_cart():
 
 @pytest.mark.regression
 def test_cart_total_includes_last_item():
-    """Author: Arnt Htoo Lwin"""
+    """Author: Arnt Htoo Lwin, Add products B1 priced at 100 and B2 priced at 150 to the cart, then called cart.total()."""
     cart = make_cart()
     cart.add("B1")
     cart.add("B2")
