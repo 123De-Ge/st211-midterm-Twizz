@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:            # every push runs the smoke suite
+  pull_request:
+  schedule:
+    - cron: "0 19 * * *"   # nightly, 19:00 UTC = 02:00 Bangkok time
+  workflow_dispatch:       # lets you trigger the full run by hand
+
+jobs:
+  smoke:
+    name: Smoke tests
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run smoke tests
+        run: pytest -m smoke -v
+
+  nightly-full:
+    name: Full suite (including slow)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run full suite
+        run: pytest -v --strict-markers

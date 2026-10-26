@@ -55,3 +55,40 @@ The test is `test_large_order_processing` in `tests/test_bookstore.py`. It has b
 - **Why it is slow:** This test imports 20,000 products, performs 1,500 catalogue searches, and adds 20,000 products to the shopping cart before checking out. These operations take more time than normal smoke tests. In our testing, the bonus test took approximately 5.20 seconds.
 - **Where it goes in CI/CD:** Not on every push, because it is too slow. It goes in the nightly run (or before a release), where the full suite runs. The quick smoke tests run on every push instead.
 - **The big idea:** Markers describe different things about a test. Regression says WHY the test exists (to guard a fixed bug) and slow says HOW it behaves (it takes a long time). One test can be both, so the markers are not separate boxes.
+
+## Part F: Team reflection
+
+**1. Why is running only regression tests before every commit inefficient?**
+Regression suites grow with every fixed bug, so they get slower over time.
+Running them before every commit makes developers wait, and they start
+skipping them. They also only check bugs we already know about and say nothing
+about whether basic features like login or checkout still work. A small, fast
+smoke suite before each commit gives quicker feedback, and the larger
+regression suite can run on merge or nightly.
+
+**2. Why do smoke tests usually run first in a CI/CD pipeline?**
+They are fast and cover the most critical paths. If registration, login or
+checkout is completely broken, nothing else is worth running, so a failed smoke
+stage stops the pipeline early. That saves compute time and gives the developer
+the quickest possible signal.
+
+**3. What risks arise if slow tests are never run?**
+Problems that only appear with large data or many operations go unnoticed, for
+example slow bulk imports, performance degradation, memory growth or timeouts.
+These reach production, where they are expensive to fix. Slow tests also rot if
+nobody runs them: they stop matching the code and fail for the wrong reasons
+once someone finally does.
+
+**4. Can one test belong to two categories?**
+Yes. Markers describe characteristics of a test, not exclusive boxes. In this
+project, test_large_order_processing is both regression (it guards the import
+count bug) and slow (it imports 20,000 products and runs 1,500 searches). In the
+pipeline it belongs in the nightly full run, not on every push.
+
+**5. How does separating bug-finders from bug-fixers change bug reports?**
+The fixer cannot rely on shared memory or context, so the report must be
+self-contained and reproducible. It needs the exact function, the exact input,
+the actual output pasted verbatim, the expected output and why that is correct,
+and steps to reproduce. Vague reports like "cart is wrong" cost the fixer time
+guessing. A good report includes a failing test the fixer can run, which also
+proves the fix worked.
