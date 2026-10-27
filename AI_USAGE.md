@@ -16,14 +16,14 @@ Parts 3 and 4 together are worth 4.
 
 Before you submit, check all eight boxes:
 
-- [x] Part 1 declaration complete, or the "no AI used" statement written
+- [ ] Part 1 declaration complete, or the "no AI used" statement written
 - [x] All eight tests appear in the summary table with a verdict
 - [x] All eight have **two** pasted evidence runs (shipped code, and your fixed code)
 - [x] Part 3 coverage table filled in against `FINDINGS.md`
 - [x] Part 4 verdict written, under 400 words
 - [x] Every audit entry names the member who did it
 - [x] No claim made that you cannot demonstrate from pasted output
-- [x] File committed as `AI_USAGE.md` in the repository root
+- [x] Revised file committed as `AI_USAGE.md` in the repository root
 
 ---
 
@@ -31,10 +31,16 @@ Before you submit, check all eight boxes:
 
 | Tool | What we used it for | Where in the project | How we checked it before relying on it |
 |---|---|---|---|
-| Claude (Anthropic) | Drafted `README.md`, this file's structure and audit write-up, and cleaned up wording in `REPORT.md` / `FINDINGS.md`. It also worked out the expected verdict for each `ai_review/` test by calling the test functions directly against a copy of the shipped code and a copy with our fixes applied. | `README.md`, `AI_USAGE.md`, `REPORT.md`, `FINDINGS.md` | Claude could not run pytest in its environment, so none of its results are used as evidence. We re-ran every `ai_review/` test with pytest against both versions of the code (`collect_evidence.sh`) and pasted that output below. Verdicts follow our pasted output, not Claude's. |
+| OpenAI Codex (Part C) | Helped understand pytest smoke and slow tests and suggested test code. | `tests/test_bookstore.py` | Ran the smoke and slow tests using pytest and checked that all 7 tests passed (5 smoke and 2 slow). |
+| OpenAI Codex (Part D3) | Helped revise the teammates' audit draft by adding actual test evidence, correcting bug references, and clarifying how the evidence was collected. | `AI_USAGE.md`; reviewed `ai_review/test_ai_generated.py` without editing it. | Ran all eight supplied tests against the shipped-equivalent code and the relevant historical fixed modules, recording sixteen outputs. Checked the ten-result search claim against the source documentation and original instructions. |
 
-The bug hunt itself (finding the bugs, writing the regression tests, making the
-fixes) was done by the assigned group members.
+**How we handled the Codex output:** We incorporated the suggested login
+assertions into the existing Part C test and verified that the tests passed.
+We modified the D3 documentation using the actual terminal outputs, corrected
+bug references, and combined the evidence with the teammates' audit write-up
+while preserving their credits. The fixed-run evidence refers to revision
+`9415709`, as explained in Part 2.
+
 
 ---
 
@@ -49,7 +55,8 @@ supplied is `test_ai_generated.py`.)
 
 A single run cannot tell you. "Fails against the buggy code" does **not** mean a
 test found a bug — a test demanding behaviour the application was never meant to
-have also fails. The pair of results identifies the category:
+have also fails. The pair guides classification alongside source and requirement checks.
+FAIL/FAIL alone does not establish an invented requirement:
 
 | Shipped Code | Fixed Code | What This Tells You | Verdict |
 |---|---|---|---|
@@ -60,27 +67,33 @@ have also fails. The pair of results identifies the category:
 
 ### How we produced the evidence
 
-```bash
-./collect_evidence.sh <sha-of-first-commit>
-```
+**Method and provenance.** Hnin Ei Ei Win ran the commands and supplied the
+terminal output; Codex transcribed the output and assisted with the explanations.
+The buggy application in `24939d8` is identical to the original application in
+`c61946f`: `git diff c61946f 24939d8 -- bookstore_app` shows no differences.
+For each fixed run, only the relevant module was temporarily restored from
+`9415709`, as mapped below, then restored from `HEAD` afterward.
+These are focused test comparisons, not a claim that the entire fixed suite was
+run. Terminal trailing spaces were removed from the pasted output.
 
-This runs `pytest ai_review/test_ai_generated.py -v` twice: once against our
-current fixed code (`evidence/fixed.txt`) and once against `bookstore_app/`
-exactly as it was in our first commit (`evidence/shipped.txt`), without touching
-our working tree. The output below is pasted from those two files.
+The fixed outputs refer to historical revision `9415709`, not `1227421`.
+Tests 1, 4, 6 and 7 used `cart.py`; Tests 2 and 5 used `users.py`; Tests 3 and 8
+used `catalog.py`. Each was run individually using
+`python -m pytest ai_review/test_ai_generated.py -k TEST_NAME -v`.
+Original audit credits are retained; Hnin supplied all sixteen outputs.
 
 ### Summary table
 
 | # | Test | What it claims to catch | Shipped | Fixed | Verdict | Auditor |
 |---|---|---|---|---|---|---|
-| 1 | `test_cart_total_sums_items` | cart total is wrong | ❌ FAIL | ✅ PASS | Genuine detection | ______ |
-| 2 | `test_login_rejects_wrong_password` | a wrong password gets in | ✅ PASS | ✅ PASS | Detects nothing | ______ |
-| 3 | `test_search_finds_exact_title` | search fails to find a product | ✅ PASS | ✅ PASS | Detects nothing | ______ |
-| 4 | `test_import_returns_count` | bulk-import count is wrong | ❌ FAIL | ✅ PASS | Genuine detection | ______ |
-| 5 | `test_register_duplicate_returns_false` | duplicate registration succeeds | ✅ PASS | ✅ PASS | Detects nothing | ______ |
-| 6 | `test_checkout_empty_returns_none` | empty checkout does not return `None` | ❌ FAIL | ✅ PASS | Genuine detection | ______ |
-| 7 | `test_add_to_cart_returns_true_for_known_product` | adding a known product fails | ✅ PASS | ✅ PASS | Detects nothing | ______ |
-| 8 | `test_search_is_limited_to_ten_results` | search returns more than ten results | ❌ FAIL | ❌ FAIL | Invented requirement | ______ |
+| 1 | `test_cart_total_sums_items` | cart total is wrong | ❌ FAIL | ✅ PASS | Genuine detection | Zaw Ye Yint Htoo; evidence: Hnin Ei Ei Win |
+| 2 | `test_login_rejects_wrong_password` | a wrong password gets in | ✅ PASS | ✅ PASS | Detects nothing | Zaw Ye Yint Htoo; evidence: Hnin Ei Ei Win |
+| 3 | `test_search_finds_exact_title` | search fails to find a product | ✅ PASS | ✅ PASS | Detects nothing | Zaw Ye Yint Htoo; evidence: Hnin Ei Ei Win |
+| 4 | `test_import_returns_count` | bulk-import count is wrong | ❌ FAIL | ✅ PASS | Genuine detection | Zaw Ye Yint Htoo; evidence: Hnin Ei Ei Win |
+| 5 | `test_register_duplicate_returns_false` | duplicate registration succeeds | ✅ PASS | ✅ PASS | Detects nothing | Zaw Ye Yint Htoo; evidence: Hnin Ei Ei Win |
+| 6 | `test_checkout_empty_returns_none` | empty checkout does not return `None` | ❌ FAIL | ✅ PASS | Genuine detection | Khin Sandar Htun; evidence: Hnin Ei Ei Win |
+| 7 | `test_add_to_cart_returns_true_for_known_product` | adding a known product fails | ✅ PASS | ✅ PASS | Detects nothing | Khin Sandar Htun; evidence: Hnin Ei Ei Win |
+| 8 | `test_search_is_limited_to_ten_results` | search returns more than ten results | ❌ FAIL | ❌ FAIL | Invented requirement | Zaw Ye Yint Htoo; evidence: Hnin Ei Ei Win |
 
 ### Detail entries
 
@@ -90,19 +103,54 @@ our working tree. The output below is pasted from those two files.
 
 **Audited by:** Zaw Ye Yint Htoo
 
+**Evidence runs:** Hnin Ei Ei Win; Codex assisted with transcription.
+
 **1. What it claims to catch.** That `Cart.total()` adds up every item in the
 cart. It puts two products (10 and 20) in the cart and expects 30.
 
 **2. Evidence — against the shipped code**
 
 ```text
-<paste the failure section for test_cart_total_sums_items from evidence/shipped.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_cart_total_sums_items FAILED                         [100%]
+
+=========================================== FAILURES ===========================================
+__________________________________ test_cart_total_sums_items __________________________________
+
+    def test_cart_total_sums_items():
+        """Claims to check the cart total is correct."""
+        cat = Catalog(); cat.add_product(1, "A", 10); cat.add_product(2, "B", 20)
+        c = Cart(cat); c.add(1); c.add(2)
+>       assert c.total() == 30
+E       assert 10 == 30
+E        +  where 10 = total()
+E        +    where total = <bookstore_app.cart.Cart object at 0x000001F47A19C6E0>.total
+
+ai_review\test_ai_generated.py:16: AssertionError
+=================================== short test summary info ====================================
+FAILED ai_review/test_ai_generated.py::test_cart_total_sums_items - assert 10 == 30
+=============================== 1 failed, 7 deselected in 0.18s ================================
 ```
 
 **3. Evidence — against your fixed code**
 
 ```text
-<paste the PASSED line for test_cart_total_sums_items from evidence/fixed.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_cart_total_sums_items PASSED                         [100%]
+
+=============================== 1 passed, 7 deselected in 0.03s ================================
 ```
 
 **4. What that pair proves.** Row 1 of the table: FAIL then PASS. The shipped
@@ -124,19 +172,39 @@ our Bug 1.
 
 **Audited by:** Zaw Ye Yint Htoo
 
+**Evidence runs:** Hnin Ei Ei Win; Codex assisted with transcription.
+
 **1. What it claims to catch.** That `Users.login()` refuses a wrong password.
 It registers `alice` with `secret1` and checks that `wrongpw` is rejected.
 
 **2. Evidence — against the shipped code**
 
 ```text
-<paste the PASSED line for test_login_rejects_wrong_password from evidence/shipped.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_login_rejects_wrong_password PASSED                  [100%]
+
+=============================== 1 passed, 7 deselected in 0.02s ================================
 ```
 
 **3. Evidence — against your fixed code**
 
 ```text
-<paste the PASSED line for test_login_rejects_wrong_password from evidence/fixed.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_login_rejects_wrong_password PASSED                  [100%]
+
+=============================== 1 passed, 7 deselected in 0.02s ================================
 ```
 
 **4. What that pair proves.** Row 2: PASS then PASS. The test looks relevant but
@@ -147,7 +215,7 @@ code rejects `wrongpw` correctly. To detect the bug the test would have to use
 a password containing a symbol, for example register `alice` / `book@123` and
 assert that `login("alice", "book@123")` is `True` (our regression test), or
 register `abc123` and assert `login(..., "abc123!!!")` is `False`. This is our
-Bug 5, and this test misses it.
+Bug 6, and this test misses it.
 
 **5. Verdict**
 
@@ -162,25 +230,45 @@ Bug 5, and this test misses it.
 
 **Audited by:** Zaw Ye Yint Htoo
 
+**Evidence runs:** Hnin Ei Ei Win; Codex assisted with transcription.
+
 **1. What it claims to catch.** That `Catalog.search()` finds a product. It adds
 "Python Testing" and searches for exactly "Python Testing".
 
 **2. Evidence — against the shipped code**
 
 ```text
-<paste the PASSED line for test_search_finds_exact_title from evidence/shipped.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_search_finds_exact_title PASSED                      [100%]
+
+=============================== 1 passed, 7 deselected in 0.03s ================================
 ```
 
 **3. Evidence — against your fixed code**
 
 ```text
-<paste the PASSED line for test_search_finds_exact_title from evidence/fixed.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_search_finds_exact_title PASSED                      [100%]
+
+=============================== 1 passed, 7 deselected in 0.03s ================================
 ```
 
 **4. What that pair proves.** Row 2: PASS then PASS. The search keyword is
 identical to the title, including capitalization, so the original
 case-sensitive `keyword in info["title"]` check succeeds and the case-insensitive
-fix also succeeds. Our Bug 4 only shows when the keyword's capitalization
+fix also succeeds. The reported Bug 5 only shows when the keyword's capitalization
 differs from the title (searching "python" should find "Python Basics"). The
 test would need a differently-cased keyword to detect it.
 
@@ -197,19 +285,53 @@ test would need a differently-cased keyword to detect it.
 
 **Audited by:** Zaw Ye Yint Htoo
 
+**Evidence runs:** Hnin Ei Ei Win; Codex assisted with transcription.
+
 **1. What it claims to catch.** That `Cart.import_products()` returns the number
 of products imported. It imports two products and expects 2.
 
 **2. Evidence — against the shipped code**
 
 ```text
-<paste the failure section for test_import_returns_count from evidence/shipped.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_import_returns_count FAILED                          [100%]
+
+=========================================== FAILURES ===========================================
+__________________________________ test_import_returns_count ___________________________________
+
+    def test_import_returns_count():
+        """Claims to check the bulk-import count."""
+        c = Cart(Catalog())
+>       assert c.import_products([(1, "A", 5), (2, "B", 6)]) == 2
+E       AssertionError: assert 3 == 2
+E        +  where 3 = import_products([(1, 'A', 5), (2, 'B', 6)])
+E        +    where import_products = <bookstore_app.cart.Cart object at 0x00000152DBD2C6E0>.import_products
+
+ai_review\test_ai_generated.py:34: AssertionError
+=================================== short test summary info ====================================
+FAILED ai_review/test_ai_generated.py::test_import_returns_count - AssertionError: assert 3 == 2
+=============================== 1 failed, 7 deselected in 0.10s ================================
 ```
 
 **3. Evidence — against your fixed code**
 
 ```text
-<paste the PASSED line for test_import_returns_count from evidence/fixed.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_import_returns_count PASSED                          [100%]
+
+=============================== 1 passed, 7 deselected in 0.02s ================================
 ```
 
 **4. What that pair proves.** Row 1: FAIL then PASS. The shipped function ends
@@ -229,19 +351,39 @@ with `return count + 1`, so importing two products returns 3. Changing it to
 
 **Audited by:** Zaw Ye Yint Htoo
 
+**Evidence runs:** Hnin Ei Ei Win; Codex assisted with transcription.
+
 **1. What it claims to catch.** That registering an existing username a second
 time is refused.
 
 **2. Evidence — against the shipped code**
 
 ```text
-<paste the PASSED line for test_register_duplicate_returns_false from evidence/shipped.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_register_duplicate_returns_false PASSED              [100%]
+
+=============================== 1 passed, 7 deselected in 0.10s ================================
 ```
 
 **3. Evidence — against your fixed code**
 
 ```text
-<paste the PASSED line for test_register_duplicate_returns_false from evidence/fixed.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_register_duplicate_returns_false PASSED              [100%]
+
+=============================== 1 passed, 7 deselected in 0.03s ================================
 ```
 
 **4. What that pair proves.** Row 2: PASS then PASS. `Users.register()` already
@@ -264,19 +406,54 @@ as one.
 
 **Audited by:** Khin Sandar Htun
 
+**Evidence runs:** Hnin Ei Ei Win; Codex assisted with transcription.
+
 **1. What it claims to catch.** That checking out an empty cart returns `None`,
 as the `checkout()` docstring says it should.
 
 **2. Evidence — against the shipped code**
 
 ```text
-<paste the failure section for test_checkout_empty_returns_none from evidence/shipped.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_checkout_empty_returns_none FAILED                   [100%]
+
+=========================================== FAILURES ===========================================
+_______________________________ test_checkout_empty_returns_none _______________________________
+
+    def test_checkout_empty_returns_none():
+        """Claims to check that checking out an empty cart returns None."""
+>       assert Cart(Catalog()).checkout() is None
+E       assert [] is None
+E        +  where [] = checkout()
+E        +    where checkout = <bookstore_app.cart.Cart object at 0x0000020B18DFC6E0>.checkout
+E        +      where <bookstore_app.cart.Cart object at 0x0000020B18DFC6E0> = Cart(<bookstore_app.catalog.Catalog object at 0x0000020B18DFC050>)
+E        +        where <bookstore_app.catalog.Catalog object at 0x0000020B18DFC050> = Catalog()
+
+ai_review\test_ai_generated.py:45: AssertionError
+=================================== short test summary info ====================================
+FAILED ai_review/test_ai_generated.py::test_checkout_empty_returns_none - assert [] is None
+=============================== 1 failed, 7 deselected in 0.13s ================================
 ```
 
 **3. Evidence — against your fixed code**
 
 ```text
-<paste the PASSED line for test_checkout_empty_returns_none from evidence/fixed.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_checkout_empty_returns_none PASSED                   [100%]
+
+=============================== 1 passed, 7 deselected in 0.02s ================================
 ```
 
 **4. What that pair proves.** Row 1: FAIL then PASS. The shipped `checkout()`
@@ -298,19 +475,39 @@ is our Bug 2.
 
 **Audited by:** Khin Sandar Htun
 
+**Evidence runs:** Hnin Ei Ei Win; Codex assisted with transcription.
+
 **1. What it claims to catch.** That adding a product that exists in the catalog
 to the cart succeeds.
 
 **2. Evidence — against the shipped code**
 
 ```text
-<paste the PASSED line for test_add_to_cart_returns_true_for_known_product from evidence/shipped.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_add_to_cart_returns_true_for_known_product PASSED    [100%]
+
+=============================== 1 passed, 7 deselected in 0.02s ================================
 ```
 
 **3. Evidence — against your fixed code**
 
 ```text
-<paste the PASSED line for test_add_to_cart_returns_true_for_known_product from evidence/fixed.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_add_to_cart_returns_true_for_known_product PASSED    [100%]
+
+=============================== 1 passed, 7 deselected in 0.02s ================================
 ```
 
 **4. What that pair proves.** Row 2: PASS then PASS. `Cart.add()` behaves
@@ -332,19 +529,73 @@ an `add()` that returned `True` without storing anything.
 
 **Audited by:** Zaw Ye Yint Htoo
 
+**Evidence runs:** Hnin Ei Ei Win; Codex assisted with transcription.
+
 **1. What it claims to catch.** That the catalogue search returns at most ten
 results. It adds 20 products titled "match" and expects `len(search("match")) <= 10`.
 
 **2. Evidence — against the shipped code**
 
 ```text
-<paste the failure section for test_search_is_limited_to_ten_results from evidence/shipped.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_search_is_limited_to_ten_results FAILED              [100%]
+
+=========================================== FAILURES ===========================================
+____________________________ test_search_is_limited_to_ten_results _____________________________
+
+    def test_search_is_limited_to_ten_results():
+        """Claims the catalogue search returns at most ten results."""
+        cat = Catalog()
+        for i in range(20):
+            cat.add_product(i, "match", 1)
+>       assert len(cat.search("match")) <= 10
+E       AssertionError: assert 20 <= 10
+E        +  where 20 = len([0, 1, 2, 3, 4, 5, ...])
+E        +    where [0, 1, 2, 3, 4, 5, ...] = search('match')
+E        +      where search = <bookstore_app.catalog.Catalog object at 0x000001E6BFCDC050>.search
+
+ai_review\test_ai_generated.py:60: AssertionError
+=================================== short test summary info ====================================
+FAILED ai_review/test_ai_generated.py::test_search_is_limited_to_ten_results - AssertionError: assert 20 <= 10
+=============================== 1 failed, 7 deselected in 0.10s ================================
 ```
 
 **3. Evidence — against your fixed code**
 
 ```text
-<paste the failure section for test_search_is_limited_to_ten_results from evidence/fixed.txt>
+===================================== test session starts ======================================
+platform win32 -- Python 3.13.7, pytest-9.1.1, pluggy-1.6.0 -- D:\monday vu\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\monday vu\st211-midterm-Twizz
+configfile: pytest.ini
+collected 8 items / 7 deselected / 1 selected
+
+ai_review/test_ai_generated.py::test_search_is_limited_to_ten_results FAILED              [100%]
+
+=========================================== FAILURES ===========================================
+____________________________ test_search_is_limited_to_ten_results _____________________________
+
+    def test_search_is_limited_to_ten_results():
+        """Claims the catalogue search returns at most ten results."""
+        cat = Catalog()
+        for i in range(20):
+            cat.add_product(i, "match", 1)
+>       assert len(cat.search("match")) <= 10
+E       AssertionError: assert 20 <= 10
+E        +  where 20 = len([0, 1, 2, 3, 4, 5, ...])
+E        +    where [0, 1, 2, 3, 4, 5, ...] = search('match')
+E        +      where search = <bookstore_app.catalog.Catalog object at 0x000001E92969C050>.search
+
+ai_review\test_ai_generated.py:60: AssertionError
+=================================== short test summary info ====================================
+FAILED ai_review/test_ai_generated.py::test_search_is_limited_to_ten_results - AssertionError: assert 20 <= 10
+=============================== 1 failed, 7 deselected in 0.10s ================================
 ```
 
 **4. What that pair proves.** Row 4: FAIL then FAIL. Search returns all 20
@@ -368,12 +619,18 @@ as defective for not meeting it.
 
 | Bug (your description) | We found it | The supplied set catches it | Which test, and how you established that |
 |---|---|---|---|
-| Bug 1: `Cart.total()` skips the last item | Yes | Yes | `test_cart_total_sums_items`: FAIL on shipped, PASS on fixed (Part 2, #1) |
-| Bug 2: `Cart.checkout()` returns `[]` instead of `None` for an empty cart | Yes | Yes | `test_checkout_empty_returns_none`: FAIL on shipped, PASS on fixed (Part 2, #6) |
-| Bug 3: `Cart.import_products()` returns count + 1 | Yes | Yes | `test_import_returns_count`: FAIL on shipped, PASS on fixed (Part 2, #4) |
-| Bug 4: `Catalog.search()` is case-sensitive | Yes | No | `test_search_finds_exact_title` uses a same-case keyword, so it passes on both (Part 2, #3) |
-| Bug 5: `Users.login()` strips symbols from the entered password | Yes | No | `test_login_rejects_wrong_password` uses only alphanumeric passwords, so it passes on both (Part 2, #2) |
-| Any bug the supplied set caught that we had not found | n/a | n/a | None. All three genuine detections match bugs we had already found. |
+| Bug 1: Cart.total() skips the last item. | Yes — Arnt Htoo Lwin | Yes | Test 1, `test_cart_total_sums_items`: FAIL then PASS. Two products priced at 10 and 20 returned 10 instead of 30 before the fix. |
+| Bug 2: Empty checkout returns [] and records an empty order. | Yes — Arnt Htoo Lwin | Yes, for the return value | Test 6, `test_checkout_empty_returns_none`: FAIL then PASS. It does not check order history. |
+| Bug 3: Bulk import returns count + 1. | Yes — Arnt Htoo Lwin | Yes | Test 4, `test_import_returns_count`: FAIL then PASS. Two imported products returned 3 before the fix. |
+| Bug 4: Empty search returns every product. | Recorded by Arnt Htoo Lwin | No | Neither supplied search test uses an empty query. Test 3 passes on both versions; Test 8 fails on both for an unsupported limit. |
+| Bug 5: Search is case-sensitive. | Recorded by Arnt Htoo Lwin | No | Test 3 uses identical capitalization and passes on both versions. Test 8 also uses matching capitalization. |
+| Bug 6: Login strips special characters from passwords. | Yes — Arnt Htoo Lwin | No | Test 2 passes on both versions and uses no special characters. Test 5 only checks duplicate registration. |
+| Additional real bugs found by the supplied set | None identified | None | All three genuine detections map to existing Bugs 1–3. Test 8's result limit is an invented requirement. |
+
+The catalog rows preserve the group's recorded findings. This audit does not
+independently establish that empty queries must return no results or that search
+must be case-insensitive; those expectations still need support from the
+requirements when assessing the group's fixes.
 
 ---
 
@@ -392,7 +649,7 @@ user registered with `abc123`. A team seeing the green test would believe login
 was covered and ship the bug.
 
 **3. Did the supplied set catch anything we missed?** No. Its three genuine
-tests correspond to our Bugs 1, 2 and 3. It missed Bugs 4 and 5 completely, even
+tests correspond to our Bugs 1, 2 and 3. It missed the reported catalog issues (Bugs 4 and 5) and login defect (Bug 6), even
 though it had tests aimed at `search` and `login`; those tests simply never used
 the input (a different-case keyword, a password with a symbol) that triggers the
 bug.
