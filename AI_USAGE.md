@@ -34,8 +34,7 @@ Before you submit, check all eight boxes:
 | Claude (Anthropic) | Drafted `README.md`, this file's structure and audit write-up, and cleaned up wording in `REPORT.md` / `FINDINGS.md`. It also worked out the expected verdict for each `ai_review/` test by calling the test functions directly against a copy of the shipped code and a copy with our fixes applied. | `README.md`, `AI_USAGE.md`, `REPORT.md`, `FINDINGS.md` | Claude could not run pytest in its environment, so none of its results are used as evidence. We re-ran every `ai_review/` test with pytest against both versions of the code (`collect_evidence.sh`) and pasted that output below. Verdicts follow our pasted output, not Claude's. |
 
 The bug hunt itself (finding the bugs, writing the regression tests, making the
-fixes) was done by the group. *(Edit this sentence if that is not accurate for
-your group.)*
+fixes) was done by the assigned group members.
 
 ---
 
