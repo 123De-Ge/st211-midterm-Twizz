@@ -31,8 +31,9 @@ Before you submit, check all eight boxes:
 
 | Tool | What we used it for | Where in the project | How we checked it before relying on it |
 |---|---|---|---|
-| OpenAI Codex (Part C) | Helped understand pytest smoke and slow tests and suggested test code. | `tests/test_bookstore.py` | Ran the smoke and slow tests using pytest and checked that all 7 tests passed (5 smoke and 2 slow). |
-| OpenAI Codex (Part D3) | Helped revise the teammates' audit draft by adding actual test evidence, correcting bug references, and clarifying how the evidence was collected. | `AI_USAGE.md`; reviewed `ai_review/test_ai_generated.py` without editing it. | Ran all eight supplied tests against the shipped-equivalent code and the relevant historical fixed modules, recording sixteen outputs. Checked the ten-result search claim against the source documentation and original instructions. |
+| OpenAI Codex (Part C) | Helped Hnin Ei Ei Win understand pytest smoke and slow tests and suggested test code. | `tests/test_bookstore.py` | Ran the smoke and slow tests using pytest and checked that all 7 tests passed (5 smoke and 2 slow). |
+| OpenAI Codex (Part D3) | Helped Hnin Ei Ei Win revise the teammates' audit draft by adding actual test evidence, correcting bug references, and clarifying how the evidence was collected. | `AI_USAGE.md`; reviewed `ai_review/test_ai_generated.py` without editing it. | Ran all eight supplied tests against the shipped-equivalent code and the relevant historical fixed modules, recording sixteen outputs. Checked the ten-result search claim against the source documentation and original instructions. |
+| OpenAI Codex (Part E verification) | Guided Hnin Ei Ei Win through manually triggering the existing CI workflow and checking its results on GitHub Actions. | `.github/workflows/ci.yml` (reviewed, not changed); GitHub Actions. | Hnin Ei Ei Win triggered [CI #12](https://github.com/123De-Ge/st211-midterm-Twizz/actions/runs/40501736151) on commit `7eafb20`. The screenshots showed Success for both Smoke tests (10s) and Full suite (including slow) (15s). This verifies a manual run, not a successful scheduled nightly run. |
 
 **How we handled the Codex output:** We incorporated the suggested login
 assertions into the existing Part C test and verified that the tests passed.
@@ -40,6 +41,9 @@ We modified the D3 documentation using the actual terminal outputs, corrected
 bug references, and combined the evidence with the teammates' audit write-up
 while preserving their credits. The fixed-run evidence refers to revision
 `9415709`, as explained in Part 2.
+For Part E verification, Hnin Ei Ei Win followed the suggested manual-run steps and
+checked the actual GitHub Actions result. No workflow code changes were needed;
+this contribution verifies the existing workflow rather than authoring it.
 
 
 ---
