@@ -40,12 +40,12 @@
 
 | # | Scenario | Category | Why |
 |---|---|---|---|
-| 1 | Password-reset email arrives within one minute | **Slow** | We have to wait for an email service, and it can take up to a whole minute. That is too long to wait on every push, so we run it sometimes, like at night. |
-| 2 | A fixed shipping-cost bug has not come back | **Regression** | The bug was already found and fixed. This test is just a guard that yells if the same bug comes back again. |
-| 3 | Nightly job makes a sales report from ten years of orders | **Slow** | Ten years of orders is a gigantic pile of data, so it takes a long time. It already runs at night, so it fits slow tests. |
-| 4 | Payment page loads after every deployment | **Smoke** | It is a quick check that something super important works. If people can't even open the payment page, nothing else matters. |
-| 5 | A refund done twice does not pay the customer twice | **Regression** | A real customer found this problem last quarter, so it is a known bug. The test makes sure it stays fixed. |
-| 6 | Recommendation engine still answers with one million books | **Slow** (maybe also regression) | One million books is a huge amount, so it takes a long time. If it had broken before, it would also be a regression test, because one test can be in two groups. |
+| 1 | Password-reset email arrives within one minute | **Slow** | This test depends on an external email service and may wait up to one minute for delivery. That makes it slower than a basic smoke check, so it belongs in a scheduled or broader integration test run. |
+| 2 | A fixed shipping-cost bug has not come back | **Regression** | This test repeats the input that previously caused the shipping-cost bug and checks the corrected result. Running it after changes helps detect whether the same defect has returned. |
+| 3 | Nightly job makes a sales report from ten years of orders | **Slow** | Processing ten years of orders involves a large dataset and is likely to take longer than basic feature checks. A nightly run is appropriate for this workload; its data volume and execution time make it slow, not simply its schedule. |
+| 4 | Payment page loads after every deployment | **Smoke** | This is a quick check that an essential customer-facing page is available after deployment. If it fails, the team should investigate before relying on more detailed payment tests. |
+| 5 | A refund done twice does not pay the customer twice | **Regression** | This test reproduces the duplicate-refund scenario reported by a customer last quarter. It checks that a second refund attempt does not issue another payment, guarding against the known defect returning. |
+| 6 | Recommendation engine still answers with one million books | **Slow**; also **regression** if guarding a previously fixed defect | This test exercises the recommendation engine with a large catalogue, so setup and execution are likely to take longer than a smoke check. It also counts as regression if it reproduces a previously fixed failure at this scale; a large dataset alone does not make it regression. |
 
 ## Bonus -- One test with two markers
 
