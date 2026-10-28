@@ -8,7 +8,7 @@ A Python testing project for **ST211 / Automated Software Testing (192-211)**. W
 
 | Name | Student ID | Assigned Tasks |
 |---|---|---|
-| Arnt Htoo Lwin | 6705142035 | Part D Bug Hunt, FINDINGSmd |
+| Arnt Htoo Lwin | 6705142035 | Part D Bug Hunt, FINDINGS.md |
 | Zaw Ye Yint Htoo | 6705142041 | Part A, B, Bonus Section & AI_USAGE.md |
 | Khin Sandar Htun | 6705142033 | AI_USAGE.md |
 | Hnin Ei Ei Win | 6705142036 | Part C |
