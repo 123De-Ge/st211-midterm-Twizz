@@ -21,7 +21,7 @@
 
 ---
 
-## Part 1 — AI usage declaration (required, unmarked)
+## Part 1 — AI usage declaration
 
 | Tool | What we used it for | Where in the project | How we checked it before relying on it |
 |---|---|---|---|
@@ -43,7 +43,7 @@ while preserving their credits. The fixed-run evidence refers to revision
 
 ---
 
-## Part 2 — Audit of the supplied test set (16 marks)
+## Part 2 — Audit of the supplied test set
 
 `ai_review/test_ai_generated.py` contains eight tests presented as a finished
 AI bug hunt for this bookstore. They are confident and they are not all
