@@ -10,13 +10,7 @@
 
 ---
 
-**Part D3 of the midterm — 20 marks.** Part 1 is required but carries no marks;
-its absence is an academic-honesty matter. Part 2 is worth 16 (2 per test).
-Parts 3 and 4 together are worth 4.
-
-Before you submit, check all eight boxes:
-
-- [ ] Part 1 declaration complete, or the "no AI used" statement written
+- [x] Part 1 declaration complete, or the "no AI used" statement written
 - [x] All eight tests appear in the summary table with a verdict
 - [x] All eight have **two** pasted evidence runs (shipped code, and your fixed code)
 - [x] Part 3 coverage table filled in against `FINDINGS.md`
@@ -32,6 +26,7 @@ Before you submit, check all eight boxes:
 | Tool | What we used it for | Where in the project | How we checked it before relying on it |
 |---|---|---|---|
 | OpenAI Codex (Parts B and C, README) | Helped Hnin Ei Ei Win understand pytest smoke and slow tests and suggested test code. Also helped revise Part B's scenario explanations and draft the project README. | `REPORT.md` (Part B), `tests/test_bookstore.py`, `README.md` | Part B revisions were checked against the lecturer's scenarios and two-to-three-sentence requirement. Ran the smoke and slow tests using pytest and checked that all 7 tests passed (5 smoke and 2 slow). Accepted the README draft after checking its commands, test counts, CI details, and local links against the repository. |
+| ChatGPT(Part D) | Used by Arnt Htoo Lwin to help understand which regression tests should be made to find out all the bugs in the buggy codes and analyze the bug hunt is complete or not | `FINDINGS.md`, `tests/test_bookstore.py` | Run the regression tests to make sure find all the bugs or not |
 | OpenAI Codex (Part D3) | Helped Hnin Ei Ei Win revise the teammates' audit draft by adding actual test evidence, correcting bug references, and clarifying how the evidence was collected. | `AI_USAGE.md`; reviewed `ai_review/test_ai_generated.py` without editing it. | Ran all eight supplied tests against the shipped-equivalent code and the relevant historical fixed modules, recording sixteen outputs. Checked the ten-result search claim against the source documentation and original instructions. |
 | Claude (Parts E and F) | Helped Saw James Htun Hla Baw write the CI workflow and pytest marker settings (Part E), and drafted answers for the Part F reflection. | `.github/workflows/ci.yml`, `pytest.ini`, `REPORT.md` | As reported in James's supplied declaration: ran `pytest -m smoke` locally (5 passed), checked that no test was missing a marker, and confirmed the smoke job was green on GitHub Actions. Edited the Part F answers in the group's own words. |
 
