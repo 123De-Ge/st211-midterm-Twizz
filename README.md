@@ -6,13 +6,13 @@ A Python testing project for **ST211 / Automated Software Testing (192-211)**. W
 
 ## Group members
 
-| Name | Student ID |
-|---|---|
-| Arnt Htoo Lwin | 6705142035 |
-| Zaw Ye Yint Htoo | 6705142041 |
-| Khin Sandar Htun | 6705142033 |
-| Hnin Ei Ei Win | 6705142036 |
-| Saw James Htun Hla Baw | 6705142031 |
+| Name | Student ID | Assigned Tasks |
+|---|---|---|
+| Arnt Htoo Lwin | 6705142035 | Part D Bug Hunt, FINDINGSmd |
+| Zaw Ye Yint Htoo | 6705142041 | Part A, B, Bonus Section & AI_USAGE.md |
+| Khin Sandar Htun | 6705142033 | AI_USAGE.md |
+| Hnin Ei Ei Win | 6705142036 | Part C |
+| Saw James Htun Hla Baw | 6705142031 | Part E & F |
 
 Individual test contributions are credited in test docstrings. The Git history records changes made during the project.
 
@@ -23,62 +23,6 @@ The application consists of three Python classes:
 - **Users:** registers accounts and checks login credentials.
 - **Catalog:** stores products and searches their titles.
 - **Cart:** adds and removes products, calculates totals, checks out orders, records order history, and imports products in bulk.
-
-This is a small application for testing exercises. Data is held in memory; there is no web server, database, or payment integration to start.
-
-## Setup
-
-Install Git and Python. GitHub Actions uses **Python 3.11**; the project has also been tested locally with Python 3.13.7. Access to this private repository requires a GitHub account with permission.
-
-Clone the group repository:
-
-```sh
-git clone https://github.com/123De-Ge/st211-midterm-Twizz.git
-cd st211-midterm-Twizz
-```
-
-### Windows PowerShell
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-If PowerShell blocks activation, you can install dependencies and run tests directly with the environment's interpreter:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest -v
-```
-
-### macOS / Linux
-
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
-
-Run all commands below from the repository root with the virtual environment activated.
-
-## Run the project tests
-
-Run the full project suite:
-
-```sh
-python -m pytest -v
-```
-
-Run a particular category:
-
-| Purpose | Command |
-|---|---|
-| Basic feature checks | `python -m pytest -m smoke -v` |
-| Checks for previously observed defects | `python -m pytest -m regression -v` |
-| Tests using large datasets or many operations | `python -m pytest -m slow -v` |
-| Show the longest-running tests | `python -m pytest -v --durations=10` |
-| Run the bonus test only | `python -m pytest tests/test_bookstore.py::test_large_order_processing -v` |
 
 The project suite currently contains **15 tests**: 5 smoke tests, 7 regression-only tests, 2 slow-only tests, and 1 bonus test marked both regression and slow. Therefore, selecting `regression` runs 8 tests and selecting `slow` runs 3 tests. Counts overlap because the bonus test belongs to both categories.
 
@@ -97,16 +41,6 @@ Passing the project tests is evidence for their assertions; it does not establis
 
 The supplied audit tests are separate from the project suite:
 
-```sh
-python -m pytest ai_review/test_ai_generated.py -v
-```
-
-To run one audit test:
-
-```sh
-python -m pytest ai_review/test_ai_generated.py -k test_cart_total_sums_items -v
-```
-
 These tests are deliberately mixed in quality. In particular, `test_search_is_limited_to_ten_results` demands an unsupported ten-result limit and fails on both versions used in the audit. A failure in this separate audit set is not automatically an application defect. Do not change the application simply to satisfy an unsupported assertion.
 
 [AI_USAGE.md](AI_USAGE.md) records the commands, actual outputs, explanations, and verdicts for all eight audit tests. Its historical evidence compares the shipped-equivalent application at `24939d8` with the relevant fixed module from `9415709`; it does not claim that those outputs were produced from the latest commit.
@@ -120,12 +54,6 @@ The [CI workflow](.github/workflows/ci.yml) uses Ubuntu and Python 3.11.
 | Push or pull request | Smoke tests |
 | Nightly schedule | Full project suite, including slow tests |
 | Manual run | Both smoke tests and the full project suite |
-
-The nightly schedule is **19:00 UTC**, which is **02:00 the following day in Bangkok (UTC+7)**. Scheduled runs may start later than their configured time.
-
-To run both jobs manually, open [Actions → CI](https://github.com/123De-Ge/st211-midterm-Twizz/actions/workflows/ci.yml), choose **Run workflow**, select `main`, and start the run. Check that both jobs finish successfully.
-
-The CI badge links to workflow results. Check the Actions run for the exact submission commit; an older successful run does not verify later changes. The separate `ai_review/` audit set is excluded from the default project suite.
 
 ## Project structure
 

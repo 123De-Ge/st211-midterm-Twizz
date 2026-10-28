@@ -47,15 +47,6 @@
 | 5 | A refund done twice does not pay the customer twice | **Regression** | This test reproduces the duplicate-refund scenario reported by a customer last quarter. It checks that a second refund attempt does not issue another payment, guarding against the known defect returning. |
 | 6 | Recommendation engine still answers with one million books | **Slow**; also **regression** if guarding a previously fixed defect | This test exercises the recommendation engine with a large catalogue, so setup and execution are likely to take longer than a smoke check. It also counts as regression if it reproduces a previously fixed failure at this scale; a large dataset alone does not make it regression. |
 
-## Bonus -- One test with two markers
-
-The test is `test_large_order_processing` in `tests/test_bookstore.py`. It has both `@pytest.mark.regression` and `@pytest.mark.slow`.
-
-- **Why it is a regression test:** It checks things that were broken before and got fixed. The cart total used to forget the last book, and the import count used to be one too big. It fails on the original buggy app and passes after the fixes. So if those bugs ever come back, this test catches them.
-- **Why it is slow:** This test imports 20,000 products, performs 1,500 catalogue searches, and adds 20,000 products to the shopping cart before checking out. These operations take more time than normal smoke tests. In our testing, the bonus test took approximately 5.20 seconds.
-- **Where it goes in CI/CD:** Not on every push, because it is too slow. It goes in the nightly run (or before a release), where the full suite runs. The quick smoke tests run on every push instead.
-- **The big idea:** Markers describe different things about a test. Regression says WHY the test exists (to guard a fixed bug) and slow says HOW it behaves (it takes a long time). One test can be both, so the markers are not separate boxes.
-
 ## Part F: Team reflection
 
 **1. Why is running only regression tests before every commit inefficient?**
@@ -92,3 +83,12 @@ the actual output pasted verbatim, the expected output and why that is correct,
 and steps to reproduce. Vague reports like "cart is wrong" cost the fixer time
 guessing. A good report includes a failing test the fixer can run, which also
 proves the fix worked.
+
+## Bonus -- One test with two markers
+
+The test is `test_large_order_processing` in `tests/test_bookstore.py`. It has both `@pytest.mark.regression` and `@pytest.mark.slow`.
+
+- **Why it is a regression test:** It checks things that were broken before and got fixed. The cart total used to forget the last book, and the import count used to be one too big. It fails on the original buggy app and passes after the fixes. So if those bugs ever come back, this test catches them.
+- **Why it is slow:** This test imports 20,000 products, performs 1,500 catalogue searches, and adds 20,000 products to the shopping cart before checking out. These operations take more time than normal smoke tests. In our testing, the bonus test took approximately 5.20 seconds.
+- **Where it goes in CI/CD:** Not on every push, because it is too slow. It goes in the nightly run (or before a release), where the full suite runs. The quick smoke tests run on every push instead.
+- **The big idea:** Markers describe different things about a test. Regression says WHY the test exists (to guard a fixed bug) and slow says HOW it behaves (it takes a long time). One test can be both, so the markers are not separate boxes.

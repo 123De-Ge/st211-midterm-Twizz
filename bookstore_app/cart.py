@@ -56,4 +56,3 @@ class Cart:
             time.sleep(0)
 
         return count
-        return count + 1
